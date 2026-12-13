@@ -1,7 +1,7 @@
 import streamlit as st
 import joblib, pandas as pd
 
-model = joblib.load("model.joblib")
+model = joblib.load("model (1).joblib")
 
 st.title("Maternal Risk Screening Aid")
 st.caption("Supports nurses. Does not replace clinical judgement.")
