@@ -547,5 +547,66 @@ if st.session_state.queue:
                         {
                             "added_at": datetime.now().isoformat(timespec="seconds"),
                             "pid": target["pid"],
-                            "level": T["lvl"][target["lvl"]
+                            "level": T["lvl"][target["lvl"]],
+                        "chance_pct": round(target["p"] * 100),
+                            "bp": target["bp"],
+                            "bs": target["bs"],
+                            "temp_c": target["temp"],
+                            "hr": target["hr"],
+                            "age": target["age"],
+                            "status": "Attended",
+                            "wait_min": waited,
+                            "why": build_why_text(target, T),
+                        }
+                    )
+                    save_json_file(STATS_FILE, st.session_state.shift_stats)
+                    st.rerun()
+                else:
+                    st.warning(T["no_selection"])
+        with col_clr:
+            if st.button(T["clear"]):
+                st.session_state.queue = []
+                save_json_file(QUEUE_FILE, st.session_state.queue)
+                st.rerun()
+    else:
+        st.info(T["no_match"])
+
+    st.caption(T["lowcare"])
+else:
+    st.info(T["empty"])
+
+st.divider()
+st.subheader(T["shift_title"])
+stats = st.session_state.shift_stats
+s1, s2, s3 = st.columns(3)
+s1.metric(T["s_screened"], stats["screened"])
+s2.metric(T["s_attended"], stats["attended"])
+s3.metric(T["s_urgent_seen"], stats["urgent_seen"])
+
+log_df = pd.DataFrame(stats.get("logs", []))
+sc1, sc2 = st.columns(2)
+with sc1:
+    st.download_button(
+        label=T["download_csv"],
+        data=log_df.to_csv(index=False).encode("utf-8"),
+        file_name=f"shift_summary_{datetime.now().strftime('%Y%m%d_%H%M')}.csv",
+        mime="text/csv",
+    )
+with sc2:
+    if st.button(T["reset_shift"]):
+        st.session_state.shift_stats = {
+            "screened": 0,
+            "attended": 0,
+            "urgent_seen": 0,
+            "logs": [],
+        }
+        save_json_file(STATS_FILE, st.session_state.shift_stats)
+        st.rerun()
+
+with st.expander("How it works (English)"):
+    st.write(
+        "A Random Forest model learned from 452 unique patient records. Danger-sign rules "
+        "(severe blood pressure, very fast pulse, very low blood pressure, fever) raise the "
+        "level whatever the AI score is. Screening aid only."
+    )
 
