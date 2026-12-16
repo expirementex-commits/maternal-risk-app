@@ -7,6 +7,20 @@ st.set_page_config(page_title="Maternal Risk Screening Aid", page_icon="🩺")
 
 model = joblib.load("model (1).joblib")
 
+FEATURE_NAMES = ["Age", "SystolicBP", "DiastolicBP", "BS", "BodyTemp", "HeartRate"]
+RAW_IMPORTANCES = getattr(model, "feature_importances_", None)
+if RAW_IMPORTANCES is not None and len(RAW_IMPORTANCES) == len(FEATURE_NAMES):
+    FEATURE_IMP = dict(zip(FEATURE_NAMES, RAW_IMPORTANCES))
+else:
+    FEATURE_IMP = {
+        "BS": 0.40,
+        "SystolicBP": 0.17,
+        "Age": 0.13,
+        "BodyTemp": 0.10,
+        "DiastolicBP": 0.10,
+        "HeartRate": 0.08,
+    }
+
 TEXT = {
     "English": {
         "title": "Maternal Risk Screening Aid",
@@ -36,11 +50,23 @@ TEXT = {
         "c_age": "Age",
         "c_why": "Why",
         "e_order": "Systolic BP must be higher than diastolic BP. Please check the values.",
-        "r_bp_hi": "Severe blood pressure (160 or higher systolic, or 110 or higher diastolic)",
-        "r_bp_lo": "Very low systolic blood pressure (under 90)",
-        "r_hr": "Very fast heart rate (over 120)",
-        "r_fever": "Fever (38.0 °C or higher)",
-        "r_ai": "AI score",
+        "r_bp_hi": "Severe BP (>=160 systolic or >=110 diastolic)",
+        "r_bp_lo": "Low systolic BP (<90 mmHg)",
+        "r_hr": "Fast heart rate (>120 bpm)",
+        "r_fever": "Fever (>=38.0 °C)",
+        "r_ai": "AI",
+        "w_urgent_ai": "AI >=40% urgent threshold",
+        "w_watch_ai": "AI 20–39% watch threshold",
+        "w_low_ai": "AI <20%",
+        "w_rule_override": "flagged by clinical rule",
+        "w_top_factors": "key model inputs",
+        "f_bs_hi": "high blood sugar",
+        "f_sys_hi": "elevated systolic BP",
+        "f_dia_hi": "elevated diastolic BP",
+        "f_age_hi": "older age",
+        "f_temp_hi": "elevated temperature",
+        "f_hr_hi": "elevated heart rate",
+        "w_no_flag": "below AI & rule thresholds",
         "lowcare": "Lower concern never means safe.",
     },
     "isiZulu": {
@@ -71,11 +97,23 @@ TEXT = {
         "c_age": "Iminyaka",
         "c_why": "Isizathu",
         "e_order": "Umfutho wegazi ophezulu kumele ube ngaphezulu kophansi. Sicela uhlole amanani.",
-        "r_bp_hi": "Umfutho wegazi ophezulu kakhulu (u-160 noma ngaphezulu, noma u-110 noma ngaphezulu ophansi)",
-        "r_bp_lo": "Umfutho wegazi ophansi kakhulu (ngaphansi kuka-90)",
-        "r_hr": "Inhliziyo ishaya ngokushesha kakhulu (ngaphezu kuka-120)",
-        "r_fever": "Imfiva (38.0 °C noma ngaphezulu)",
-        "r_ai": "Amaphuzu e-AI",
+        "r_bp_hi": "Umfutho wegazi ophezulu kakhulu (>=160 noma >=110)",
+        "r_bp_lo": "Umfutho wegazi ophansi kakhulu (<90 mmHg)",
+        "r_hr": "Inhliziyo ishesha kakhulu (>120 bpm)",
+        "r_fever": "Imfiva (>=38.0 °C)",
+        "r_ai": "I-AI",
+        "w_urgent_ai": "I-AI >=40% (kuphuthuma)",
+        "w_watch_ai": "I-AI 20–39% (qaphela)",
+        "w_low_ai": "I-AI <20%",
+        "w_rule_override": "kukhushulwe umthetho wezokwelapha",
+        "w_top_factors": "izimpawu ze-AI eziphezulu",
+        "f_bs_hi": "ushukela ophezulu egazini",
+        "f_sys_hi": "umfutho ophezulu (systolic)",
+        "f_dia_hi": "umfutho ophezulu (diastolic)",
+        "f_age_hi": "ubudala obukhudlwana",
+        "f_temp_hi": "izinga lokushisa eliphezulu",
+        "f_hr_hi": "ukushaya kwenhliziyo okuphezulu",
+        "w_no_flag": "ngaphansi kwemingcele ye-AI nemithetho",
         "lowcare": "Ukukhathazeka okuncane akusho ukuphepha.",
     },
     "Afrikaans": {
@@ -106,11 +144,23 @@ TEXT = {
         "c_age": "Ouderdom",
         "c_why": "Rede",
         "e_order": "Sistoliese bloeddruk moet hoër wees as diastoliese bloeddruk. Kontroleer asseblief die waardes.",
-        "r_bp_hi": "Ernstige bloeddruk (160 of hoër sistolies, of 110 of hoër diastolies)",
-        "r_bp_lo": "Baie lae sistoliese bloeddruk (onder 90)",
-        "r_hr": "Baie vinnige hartklop (bo 120)",
-        "r_fever": "Koors (38,0 °C of hoër)",
-        "r_ai": "KI-telling",
+        "r_bp_hi": "Ernstige bloeddruk (>=160 sistolies of >=110 diastolies)",
+        "r_bp_lo": "Baie lae sistoliese bloeddruk (<90 mmHg)",
+        "r_hr": "Baie vinnige hartklop (>120 bpm)",
+        "r_fever": "Koors (>=38.0 °C)",
+        "r_ai": "KI",
+        "w_urgent_ai": "KI >=40% dringende drumpel",
+        "w_watch_ai": "KI 20–39% oplet-drumpel",
+        "w_low_ai": "KI <20%",
+        "w_rule_override": "deur kliniese reël gemerk",
+        "w_top_factors": "belangrike KI-insette",
+        "f_bs_hi": "hoë bloedsuiker",
+        "f_sys_hi": "verhoogde sistoliese BD",
+        "f_dia_hi": "verhoogde diastoliese BD",
+        "f_age_hi": "ouer ouderdom",
+        "f_temp_hi": "verhoogde temperatuur",
+        "f_hr_hi": "verhoogde hartklop",
+        "w_no_flag": "onder KI- en reëldrempels",
         "lowcare": "Laer kommer beteken nooit veilig nie.",
     },
 }
@@ -144,6 +194,60 @@ def sort_queue(queue):
     return sorted(queue, key=lambda r: (r["lvl"], r["p"]), reverse=True)
 
 
+def get_top_drivers(record, T, max_items=2):
+    # Score each feature by model importance boosted when the patient's value sits above common baseline/cut-offs
+    candidates = [
+        ("BS", record["bs"] > 7.8, "f_bs_hi"),
+        ("SystolicBP", record["sys_bp"] >= 130, "f_sys_hi"),
+        ("DiastolicBP", record["dia_bp"] >= 85, "f_dia_hi"),
+        ("Age", record["age"] >= 35, "f_age_hi"),
+        ("BodyTemp", record["temp"] >= 37.5, "f_temp_hi"),
+        ("HeartRate", record["hr"] >= 100, "f_hr_hi"),
+    ]
+    ranked = []
+    for feat, elevated, label_key in candidates:
+        imp = FEATURE_IMP.get(feat, 0.0)
+        score = imp * (1.5 if elevated else 1.0)
+        ranked.append((score, elevated, T[label_key]))
+    ranked.sort(key=lambda x: x[0], reverse=True)
+
+    elevated_labels = [lbl for _, elevated, lbl in ranked if elevated]
+    if elevated_labels:
+        return elevated_labels[:max_items]
+    return [lbl for _, _, lbl in ranked[:max_items]]
+
+
+def build_reason(record, T):
+    parts = []
+    pct = round(record["p"] * 100)
+
+    # 1. Clinical danger-sign rules triggered
+    rule_labels = [T[k] for k in record["flags"]]
+    if rule_labels:
+        parts.append(", ".join(rule_labels))
+
+    # 2. AI probability & threshold status
+    if record["p"] >= 0.4:
+        parts.append(f"{T['r_ai']}: {pct}% ({T['w_urgent_ai']})")
+    elif record["p"] >= 0.2:
+        parts.append(f"{T['r_ai']}: {pct}% ({T['w_watch_ai']})")
+    else:
+        ai_note = f"{T['r_ai']}: {pct}% ({T['w_low_ai']})"
+        if record["lvl"] >= 1 and rule_labels:
+            ai_note = f"{ai_note}; {T['w_rule_override']}"
+        parts.append(ai_note)
+
+    # 3. Top contributing vitals / model features
+    drivers = get_top_drivers(record, T)
+    if drivers:
+        parts.append(f"{T['w_top_factors']}: {', '.join(drivers)}")
+
+    if record["lvl"] == 0 and not rule_labels and record["p"] < 0.2:
+        parts.append(T["w_no_flag"])
+
+    return " | ".join(parts)
+
+
 lang = st.selectbox("Language / Ulimi / Taal", list(TEXT))
 T = {**TEXT["English"], **TEXT[lang]}
 
@@ -171,7 +275,7 @@ if submitted:
         temp_f = temp * 9 / 5 + 32
         row = pd.DataFrame(
             [[age, sys_bp, dia, bs, temp_f, hr]],
-            columns=["Age", "SystolicBP", "DiastolicBP", "BS", "BodyTemp", "HeartRate"],
+            columns=FEATURE_NAMES,
         )
         p = float(model.predict_proba(row)[0][1])
         severe, flags = check_rules(sys_bp, dia, temp, hr)
@@ -184,6 +288,8 @@ if submitted:
                 "flags": flags,
                 "lvl": final_level(p, severe, flags),
                 "bp": f"{sys_bp}/{dia}",
+                "sys_bp": sys_bp,
+                "dia_bp": dia,
                 "bs": bs,
                 "temp": temp,
                 "hr": hr,
@@ -212,9 +318,6 @@ if st.session_state.queue:
 
     rows = []
     for r in q:
-        why = [T[k] for k in r["flags"]]
-        if r["p"] >= 0.2:
-            why.append(f"{T['r_ai']}: {round(r['p'] * 100)}%")
         rows.append(
             {
                 T["c_pat"]: r["pid"],
@@ -225,7 +328,7 @@ if st.session_state.queue:
                 "°C": r["temp"],
                 "bpm": r["hr"],
                 T["c_age"]: r["age"],
-                T["c_why"]: ", ".join(why),
+                T["c_why"]: build_reason(r, T),
             }
         )
 
@@ -263,3 +366,5 @@ with st.expander("How it works (English)"):
         "(severe blood pressure, very fast pulse, very low blood pressure, fever) raise the "
         "level whatever the AI score is. Screening aid only."
     )
+
+
