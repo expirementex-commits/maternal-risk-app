@@ -547,5 +547,5 @@ if st.session_state.queue:
                         {
                             "added_at": datetime.now().isoformat(timespec="seconds"),
                             "pid": target["pid"],
-                            "level": T["lvl"][target["lvl"
+                            "level": T["lvl"][target["lvl"]
 
